@@ -10,6 +10,7 @@ Controles:
   H                    muestra u oculta la ayuda con todas las teclas
   F1 / F2 / F3         carga un escenario guiado
   0                    vuelve al modo libre
+  Enter                al terminar un escenario, continúa en modo manual
   G                    guarda una captura de la pantalla
   1 / 2                alterna bot o teclado para el jugador A / B
   C / V                pico de CPU en el cliente A / B (pierde 6 frames)
@@ -157,6 +158,7 @@ class Demo:
         )
         self._crear_deslizadores()
         self.escenario = None
+        self.continuacion = None   # escenario desde el que sigue el modo manual
         self.reiniciar()
 
     # -- configuración ---------------------------------------------------------
@@ -193,6 +195,7 @@ class Demo:
         c.refractario, c.sincronizacion = e['refractario'], e['sincronizacion']
         self._sincronizar_deslizadores()
         self.escenario = n
+        self.continuacion = None
         self.reiniciar()
 
     def modo_libre(self):
@@ -205,7 +208,17 @@ class Demo:
         c.refractario, c.sincronizacion = REFRACTARIO, True
         self._sincronizar_deslizadores()
         self.escenario = None
+        self.continuacion = None
         self.reiniciar()
+
+    def continuar_manual(self):
+        """Sigue la simulación desde donde terminó el escenario, con sus mismas
+        condiciones, y pasa el jugador A al teclado. No reinicia nada."""
+        self.continuacion = self.escenario
+        self.escenario = None
+        self.terminado = False
+        self.acciones = []
+        self.cfg.cliente_a.bot = False
 
     def _sincronizar_deslizadores(self):
         c = self.cfg
@@ -302,10 +315,13 @@ class Demo:
         elif k == pygame.K_SPACE:
             self.pausado = not self.pausado
         elif k == pygame.K_BACKSPACE:
-            if self.escenario:
-                self.cargar_escenario(self.escenario)
+            if self.escenario or self.continuacion:
+                self.cargar_escenario(self.escenario or self.continuacion)
             else:
                 self.reiniciar()
+        elif k in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            if self.escenario and self.terminado:
+                self.continuar_manual()
         elif k in (pygame.K_F1, pygame.K_F2, pygame.K_F3):
             self.cargar_escenario({pygame.K_F1: 1, pygame.K_F2: 2, pygame.K_F3: 3}[k])
         elif k == pygame.K_0:
@@ -390,6 +406,11 @@ class Demo:
                 estado += f"   A los {self.ultima_accion[0]:.0f} s: {self.ultima_accion[1]}."
             self._texto(estado, (x, y + 22), self.f_chica if not self.terminado else self.f_media,
                         TENUE if not self.terminado else ROJO)
+        elif self.continuacion:
+            self._texto(f"Modo manual, continuación del escenario {self.continuacion}.    (t = {t_s:.1f} s)",
+                        (x, y), self.f_media, AZUL)
+            self._texto("Retroceso: repetir el escenario    F1, F2 o F3: cargar otro escenario    0: volver al modo libre",
+                        (x, y + 22), self.f_chica, TENUE)
         else:
             self._texto("Modo libre.  F1, F2 y F3 cargan los escenarios guiados.", (x, y + 10), self.f_media, TENUE)
         captura = getattr(self, 'ultima_captura', None)
@@ -416,6 +437,7 @@ class Demo:
         if self.terminado:
             self._cartel(f"Escenario {self.escenario} terminado", [
                 "Retroceso: repetir el escenario",
+                "Enter: continuar en modo manual",
                 "F1, F2 o F3: cargar otro escenario",
                 "0: volver al modo libre",
                 "G: guardar una captura de la pantalla",
@@ -594,6 +616,7 @@ class Demo:
             "S: activa o desactiva la sincronización temporal",
             "R: activa o desactiva el período refractario (V0 / V1)",
             "F1 / F2 / F3: escenarios guiados    0: modo libre",
+            "Enter: al terminar un escenario, continúa en modo manual",
             "G: guarda una captura de la pantalla (PNG)",
             "Espacio: pausa    Retroceso: reiniciar    Esc: salir",
             "H: cierra esta ayuda",

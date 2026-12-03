@@ -1,6 +1,6 @@
 # Simulación del rollback y de la sincronización temporal de GGPO
 
-Simulación para el Trabajo Final Integrador de Tecnologías para la Automatización (UTN FRBA).
+Programa del Trabajo Final Integrador de Tecnologías para la Automatización (UTN FRBA).
 Simula en tiempo real el lazo de sincronización temporal de GGPO, la biblioteca de
 referencia del rollback netcode, con dos clientes independientes conectados por una
 red simulada.
@@ -42,6 +42,7 @@ La ventana se ajusta al tamaño de la pantalla (también con la escala de Window
 | R | Activa o desactiva el período refractario (V0 / V1) |
 | F1 / F2 / F3 | Carga un escenario guiado |
 | 0 | Vuelve al modo libre |
+| Enter | Al terminar un escenario, continúa en modo manual desde ese punto |
 | G | Guarda una captura de la pantalla (PNG, en la carpeta desde la que se ejecuta) |
 | H | Muestra u oculta la ayuda de teclas |
 | Espacio | Pausa |
@@ -57,6 +58,9 @@ corre. La deriva admite valores exagerados para que su efecto se vea en segundos
 Cada escenario fija las condiciones, reemplaza a los dos jugadores por bots y aplica una
 perturbación a una hora determinada. Como usa siempre la misma semilla aleatoria, se
 desarrolla siempre igual. Al cumplirse su duración, la simulación se detiene sola.
+Desde ahí se puede repetir el escenario, cargar otro, volver al modo libre o continuar en
+modo manual con Enter. El modo manual sigue la misma partida desde el punto en que terminó
+el escenario, con sus mismas condiciones, y pasa el jugador A al teclado.
 
 | Tecla | Escenario | Duración | Qué muestra |
 |---|---|---|---|
